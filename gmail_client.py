@@ -7,7 +7,7 @@ from email.mime.text import MIMEText
 from email.mime.multipart import MIMEMultipart
 import os
 import base64
-from typing import List, Dict, Optional
+from typing import List, Dict, Optional, Set
 from config import Config
 
 
@@ -47,7 +47,7 @@ class GmailClient:
         except Exception as e:
             print(f"❌ SMTP Error: {e}")
 
-    def fetch_emails_with_attachments(self) -> List[Dict]:
+    def fetch_emails_with_attachments(self, processed_ids: Optional[Set[str]] = None) -> List[Dict]:
         """Fetch emails from the 'CRM' label with Excel attachments."""
         try:
             # Refresh connection if needed
@@ -74,6 +74,22 @@ class GmailClient:
             emails = []
             # Check last 10 for performance in polling
             for email_id in reversed(email_ids[-10:]):
+                # Optimization: Check Message-ID first if processed_ids provided
+                if processed_ids is not None:
+                    try:
+                        status, header_data = self.imap.fetch(email_id, '(BODY.PEEK[HEADER.FIELDS (MESSAGE-ID)])')
+                        if status == 'OK':
+                            header_msg = email.message_from_bytes(header_data[0][1])
+                            msg_id = header_msg.get('Message-ID')
+                            # Fallback to sequence ID if Message-ID is missing, consistent with _get_message_details
+                            if not msg_id:
+                                msg_id = email_id.decode()
+
+                            if msg_id in processed_ids:
+                                continue
+                    except Exception as e:
+                        print(f"Warning: Failed to fetch header for {email_id}: {e}")
+
                 email_data = self._get_message_details(email_id)
                 if email_data and email_data['attachments']:
                     emails.append(email_data)
