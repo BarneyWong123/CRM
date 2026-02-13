@@ -45,7 +45,7 @@ class CRMAnalyzer:
         # Convert value to numeric, handling NaN and strings
         self.df[self.cols['value']] = pd.to_numeric(self.df[self.cols['value']], errors='coerce').fillna(0)
         
-    def generate_report(self) -> str:
+    async def generate_report(self) -> str:
         """Generate the full formatted HTML CRM summary report."""
         now = datetime.now().strftime("%B %d, %Y")
         
@@ -55,7 +55,7 @@ class CRMAnalyzer:
         changes_html = tracker.generate_changes_html(new_opps, updated_opps)
         
         # Get AI insights
-        ai_insights = self._get_ai_insights()
+        ai_insights = await self._get_ai_insights()
         
         html = f"""
         <html>
@@ -111,11 +111,11 @@ class CRMAnalyzer:
         """
         return html
 
-    def _get_ai_insights(self) -> str:
+    async def _get_ai_insights(self) -> str:
         """Fetch AI-generated strategic insights based on the current data."""
         try:
-            from openai import OpenAI
-            client = OpenAI(api_key=Config.OPENAI_API_KEY)
+            from openai import AsyncOpenAI
+            client = AsyncOpenAI(api_key=Config.OPENAI_API_KEY)
             
             # Prepare granular summary data for the AI
             total_value = self.df[self.cols['value']].sum()
@@ -150,7 +150,7 @@ class CRMAnalyzer:
             Do not include any other text before or after the list.
             """
             
-            response = client.chat.completions.create(
+            response = await client.chat.completions.create(
                 model=Config.AI_MODEL,
                 messages=[
                     {"role": "system", "content": "You are a professional sales analyst providing concise executive insights."},
