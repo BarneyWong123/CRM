@@ -2,7 +2,7 @@
 import os
 import json
 import pandas as pd
-from typing import Dict, List, Tuple
+from typing import Dict, List, Tuple, Any
 from config import Config
 
 SNAPSHOT_FILE = 'previous_crm_data.json'
@@ -46,16 +46,18 @@ class OpportunityTracker:
         product = str(row.get('product', '')).strip()
         return f"{account}|{brand}|{product}"
     
-    def _row_to_dict(self, row: pd.Series, cols: Dict) -> Dict:
+    def _row_to_dict(self, row: Any, cols: Dict) -> Dict:
         """Convert DataFrame row to dictionary."""
+        val = getattr(row, cols['value'])
+        note = getattr(row, cols['note'])
         return {
-            'account': str(row[cols['account']]),
-            'brand': str(row[cols['brand']]),
-            'product': str(row[cols['product']]),
-            'value': float(row[cols['value']]) if pd.notna(row[cols['value']]) else 0,
-            'owner': str(row[cols['owner']]),
-            'status': str(row[cols['status']]),
-            'note': str(row[cols['note']]) if pd.notna(row[cols['note']]) else ''
+            'account': str(getattr(row, cols['account'])),
+            'brand': str(getattr(row, cols['brand'])),
+            'product': str(getattr(row, cols['product'])),
+            'value': float(val) if pd.notna(val) else 0,
+            'owner': str(getattr(row, cols['owner'])),
+            'status': str(getattr(row, cols['status'])),
+            'note': str(note) if pd.notna(note) else ''
         }
     
     def compare_and_update(self, df: pd.DataFrame, cols: Dict) -> Tuple[List[Dict], List[Dict]]:
@@ -74,7 +76,7 @@ class OpportunityTracker:
         has_previous = len(self.previous_data) > 0
         
         # Process current data
-        for _, row in df.iterrows():
+        for row in df.itertuples(index=False):
             row_dict = self._row_to_dict(row, cols)
             key = self._create_key(row_dict)
             current_data[key] = row_dict
