@@ -5,8 +5,9 @@ from crm_analyzer import CRMAnalyzer
 from gmail_client import GmailClient
 from datetime import datetime
 import os
+import asyncio
 
-def main():
+async def main():
     print("=" * 60)
     print("GENERATING CRM SUMMARY FROM EXISTING DATA")
     print("=" * 60)
@@ -36,7 +37,7 @@ def main():
     # Generate report
     analyzer = CRMAnalyzer(df)
     print("📊 Generating HTML report with charts...")
-    html_report = analyzer.generate_report()
+    html_report = await analyzer.generate_report()
     
     # Send email
     gmail = GmailClient()
@@ -51,4 +52,4 @@ def main():
     print("=" * 60)
 
 if __name__ == "__main__":
-    main()
+    asyncio.run(main())
