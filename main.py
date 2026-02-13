@@ -13,9 +13,10 @@ def run_once(gmail, processor, state):
     """Perform a single check-and-process cycle."""
     print(f"\n[{datetime.now().strftime('%H:%M:%S')}] Checking for new CRM emails...")
     
-    emails = gmail.fetch_emails_with_attachments()
+    # Pass processed_ids to optimize fetching
+    emails = gmail.fetch_emails_with_attachments(processed_ids=state.processed_ids)
     
-    # Filter for unprocessed IDs
+    # Filter for unprocessed IDs (redundant if optimization works, but safe)
     new_emails = [e for e in emails if not state.is_processed(e['id'])]
     
     if not new_emails:
