@@ -127,8 +127,8 @@ class CRMAnalyzer:
             # Extract top 5 open deals for granular commentary
             open_deals = self.df[self.df[self.cols['status']] == 'Open'].sort_values(self.cols['value'], ascending=False).head(5)
             deal_details = ""
-            for _, row in open_deals.iterrows():
-                deal_details += f"- Account: {row[self.cols['account']]}, Brand: {row[self.cols['brand']]}, Value: RM {row[self.cols['value']]:,.2f}, Product: {row[self.cols['product']]}, Note: {str(row[self.cols['note']])[:100]}\n"
+            for row in open_deals.itertuples(index=False):
+                deal_details += f"- Account: {getattr(row, self.cols['account'])}, Brand: {getattr(row, self.cols['brand'])}, Value: RM {getattr(row, self.cols['value']):,.2f}, Product: {getattr(row, self.cols['product'])}, Note: {str(getattr(row, self.cols['note']))[:100]}\n"
 
             top_brands = self.df[self.cols['brand']].value_counts().head(3).to_dict()
             
@@ -171,15 +171,15 @@ class CRMAnalyzer:
         picks = open_deals.sample(min(3, len(open_deals)))
         
         rows_html = ""
-        for _, row in picks.iterrows():
+        for row in picks.itertuples(index=False):
             rows_html += f"""
             <tr>
-                <td><strong>{row[self.cols['account']]}</strong></td>
-                <td>{row[self.cols['owner']]}</td>
-                <td class="price">RM {row[self.cols['value']]:,.2f}</td>
-                <td>{row[self.cols['brand']]}</td>
-                <td>{row[self.cols['product']]}</td>
-                <td style="color: #6b7280; font-style: italic;">{str(row[self.cols['note']])[:150]}...</td>
+                <td><strong>{getattr(row, self.cols['account'])}</strong></td>
+                <td>{getattr(row, self.cols['owner'])}</td>
+                <td class="price">RM {getattr(row, self.cols['value']):,.2f}</td>
+                <td>{getattr(row, self.cols['brand'])}</td>
+                <td>{getattr(row, self.cols['product'])}</td>
+                <td style="color: #6b7280; font-style: italic;">{str(getattr(row, self.cols['note']))[:150]}...</td>
             </tr>
             """
             
@@ -276,8 +276,8 @@ class CRMAnalyzer:
         if high_val.empty: return ""
         
         rows = ""
-        for _, row in high_val.iterrows():
-            rows += f"<tr><td>{row[self.cols['account']]}</td><td>{row[self.cols['owner']]}</td><td class='price'>RM {row[self.cols['value']]:,.2f}</td><td>{row[self.cols['brand']]}</td><td>{row[self.cols['product']]}</td><td>{str(row[self.cols['note']])[:100]}...</td></tr>"
+        for row in high_val.itertuples(index=False):
+            rows += f"<tr><td>{getattr(row, self.cols['account'])}</td><td>{getattr(row, self.cols['owner'])}</td><td class='price'>RM {getattr(row, self.cols['value']):,.2f}</td><td>{getattr(row, self.cols['brand'])}</td><td>{getattr(row, self.cols['product'])}</td><td>{str(getattr(row, self.cols['note']))[:100]}...</td></tr>"
             
         return f"<h2>🔥 High-Value Action Items (>500K)</h2><table><thead><tr><th>Account</th><th>Owner</th><th>Value</th><th>Brand</th><th>Product</th><th>Note</th></tr></thead><tbody>{rows}</tbody></table>"
 
@@ -287,8 +287,8 @@ class CRMAnalyzer:
         if won_deals.empty: return ""
         
         rows = ""
-        for _, row in won_deals.iterrows():
-            rows += f"<tr><td>{row[self.cols['account']]}</td><td>{row[self.cols['owner']]}</td><td>{row[self.cols['brand']]}</td><td>{row[self.cols['product']]}</td><td class='price'>RM {row[self.cols['value']]:,.2f}</td></tr>"
+        for row in won_deals.itertuples(index=False):
+            rows += f"<tr><td>{getattr(row, self.cols['account'])}</td><td>{getattr(row, self.cols['owner'])}</td><td>{getattr(row, self.cols['brand'])}</td><td>{getattr(row, self.cols['product'])}</td><td class='price'>RM {getattr(row, self.cols['value']):,.2f}</td></tr>"
             
         return f"<h2>🏆 Recent Won Deals</h2><table><thead><tr><th>Account</th><th>Owner</th><th>Brand</th><th>Product</th><th>Value</th></tr></thead><tbody>{rows}</tbody></table>"
 
@@ -298,9 +298,9 @@ class CRMAnalyzer:
         if lost_deals.empty: return ""
         
         rows = ""
-        for _, row in lost_deals.iterrows():
-            comp = str(row.get('col_21', 'Unknown'))
-            rows += f"<tr><td>{row[self.cols['account']]}</td><td>{row[self.cols['owner']]}</td><td class='price'>RM {row[self.cols['value']]:,.2f}</td><td>{comp}</td></tr>"
+        for row in lost_deals.itertuples(index=False):
+            comp = str(getattr(row, 'col_21', 'Unknown'))
+            rows += f"<tr><td>{getattr(row, self.cols['account'])}</td><td>{getattr(row, self.cols['owner'])}</td><td class='price'>RM {getattr(row, self.cols['value']):,.2f}</td><td>{comp}</td></tr>"
             
         return f"<h2>⚠️ Lost Deals</h2><table><thead><tr><th>Account</th><th>Owner</th><th>Value</th><th>Competitor</th></tr></thead><tbody>{rows}</tbody></table>"
 
